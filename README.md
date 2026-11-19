@@ -63,4 +63,6 @@ Use `:AutosaveToggle` to toggle autosave for the current session. Successful wri
 
 ## Development
 
+Run `:checkhealth autosave` in Neovim to inspect runtime requirements. `make health` exercises the same provider headlessly.
+
 Run `make check` from the repository root. Configuration, saving, timer debounce, and public API behavior live in focused modules under `lua/autosave/`; the guarded `plugin/autosave.lua` entrypoint only applies defaults. `make test` runs the headless regression suite.

@@ -63,4 +63,6 @@ autosave.save(buf) -- buf 可省略
 
 ## 开发
 
+在 Neovim 中运行 `:checkhealth autosave` 检查运行环境；`make health` 会以 headless 模式验证同一个 provider。
+
 在仓库根目录运行 `make check`。配置、保存、定时器防抖和公共 API 行为位于 `lua/autosave/` 下职责明确的模块中；带 guard 的 `plugin/autosave.lua` 入口只应用默认配置。`make test` 会运行 headless 回归测试。
