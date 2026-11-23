@@ -80,7 +80,8 @@ trigger(first)
 trigger(second)
 vim.api.nvim_set_current_buf(second)
 wait_for(function()
-	return vim.fn.readfile(first_path)[1] == "first buffer" and vim.fn.readfile(second_path)[1] == "second buffer"
+	return vim.fn.readfile(first_path)[1] == "first buffer"
+		and vim.fn.readfile(second_path)[1] == "second buffer"
 end, "independent buffer saves did not finish")
 
 -- Disable cancels pending writes; toggle enables the plugin again.

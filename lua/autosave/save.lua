@@ -29,6 +29,7 @@ function M.save(buf, filter, should_notify)
 	end
 
 	local ok, allowed = pcall(filter, buf)
+
 	if not ok then
 		notify(("filter failed: %s"):format(allowed), vim.log.levels.ERROR)
 		return false
@@ -41,6 +42,7 @@ function M.save(buf, filter, should_notify)
 	local written, err = pcall(vim.api.nvim_buf_call, buf, function()
 		vim.cmd("silent update")
 	end)
+
 	if not written then
 		notify(("failed to save %s: %s"):format(name, err), vim.log.levels.ERROR)
 		return false
