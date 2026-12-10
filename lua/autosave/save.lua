@@ -47,6 +47,13 @@ function M.save(buf, filter, should_notify)
 		notify(("failed to save %s: %s"):format(name, err), vim.log.levels.ERROR)
 		return false
 	end
+	if not vim.api.nvim_buf_is_valid(buf) or vim.bo[buf].modified then
+		notify(
+			("failed to save %s: buffer is still modified or was deleted"):format(name),
+			vim.log.levels.ERROR
+		)
+		return false
+	end
 	if should_notify then
 		notify(("saved %s"):format(vim.fn.fnamemodify(name, ":~:.")), vim.log.levels.INFO)
 	end

@@ -44,7 +44,7 @@ require("autosave").setup({
 })
 ```
 
-`events` 是用于调度保存的 Neovim autocmd 事件；`delay` 是以毫秒为单位的 trailing debounce。设置 `notify = true` 后，每次实际写入成功都会通知；跳过的 buffer 不通知，错误则始终报告。执行 `filter` 前，内建检查会跳过无效、未加载、未修改、不可修改、只读、无文件名和特殊 buffer。
+`events` 是用于调度保存的 Neovim autocmd 事件；无效事件会在替换现有配置前被拒绝。Neovim 0.13 已移除 `BufModifiedSet`。`delay` 是以毫秒为单位的 trailing debounce。设置 `notify = true` 后，每次实际写入成功都会通知；跳过的 buffer 不通知，错误则始终报告。自定义 `BufWriteCmd` 处理器须在成功写入后清除 `modified`，否则会报告保存失败。执行 `filter` 前，内建检查会跳过无效、未加载、未修改、不可修改、只读、无文件名和特殊 buffer。
 
 ## API
 

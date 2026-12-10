@@ -30,6 +30,9 @@ local function validate(opts)
 		if type(event) ~= "string" then
 			error("autosave.nvim: every event must be a string")
 		end
+		if vim.fn.exists("##" .. event) ~= 1 then
+			error(("autosave.nvim: invalid event: %s"):format(event))
+		end
 	end
 	if type(opts.notify) ~= "boolean" then
 		error("autosave.nvim: notify must be a boolean")

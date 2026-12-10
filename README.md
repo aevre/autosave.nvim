@@ -44,7 +44,7 @@ require("autosave").setup({
 })
 ```
 
-`events` are Neovim autocmd events that schedule a save. `delay` is a trailing debounce in milliseconds. Set `notify = true` to report each successful write; skipped buffers never notify, while errors are always reported. Built-in checks always skip invalid, unloaded, unmodified, unmodifiable, readonly, unnamed, and special buffers before `filter` runs.
+`events` are Neovim autocmd events that schedule a save. Invalid events are rejected without replacing the current setup; Neovim 0.13 removed `BufModifiedSet`. `delay` is a trailing debounce in milliseconds. Set `notify = true` to report each successful write; skipped buffers never notify, while errors are always reported. Custom `BufWriteCmd` handlers must clear `modified` after a successful write, or the save is reported as failed. Built-in checks always skip invalid, unloaded, unmodified, unmodifiable, readonly, unnamed, and special buffers before `filter` runs.
 
 ## API
 

@@ -114,11 +114,29 @@ local invalid = {
 	function()
 		autosave.setup({ events = { named = "TextChanged" } })
 	end,
+	function()
+		autosave.setup({ events = { "TextChanged", "NotAnEvent" } })
+	end,
 }
+if vim.fn.exists("##BufModifiedSet") == 0 then
+	invalid[#invalid + 1] = function()
+		autosave.setup({ events = { "BufModifiedSet" } })
+	end
+end
 for _, configure in ipairs(invalid) do
 	assert(not pcall(configure))
 	assert(autosave.is_enabled())
+	eq(
+		#vim.api.nvim_get_autocmds({ group = "autosave_nvim" }),
+		3,
+		"invalid setup must retain autocmds"
+	)
 end
+change(first, "still active")
+trigger(first)
+wait_for(function()
+	return vim.fn.readfile(first_path)[1] == "still active"
+end, "invalid setup must retain the working save autocmd")
 
 -- User filters and built-in special-buffer checks prevent writes.
 autosave.setup({
@@ -129,7 +147,7 @@ autosave.setup({
 })
 change(first, "filtered")
 eq(autosave.save(first), false, "filter should reject a buffer")
-eq(vim.fn.readfile(first_path), { "first buffer" }, "filtered buffer must not be written")
+eq(vim.fn.readfile(first_path), { "still active" }, "filtered buffer must not be written")
 
 local scratch = vim.api.nvim_create_buf(false, true)
 vim.api.nvim_buf_set_lines(scratch, 0, -1, false, { "scratch" })
@@ -155,6 +173,35 @@ vim.api.nvim_buf_set_lines(bad, 0, -1, false, { "cannot write" })
 eq(autosave.save(bad), false, "write errors must be returned")
 assert(vim.bo[bad].modified)
 assert(notifications[1] and notifications[1].message:match("failed to save"))
+
+-- A BufWriteCmd handler must clear 'modified' after a successful custom write.
+notifications = {}
+autosave.setup({ notify = true })
+local custom, custom_path = file_buffer()
+change(custom, "not written")
+local command = vim.api.nvim_create_autocmd("BufWriteCmd", {
+	buffer = custom,
+	callback = function() end,
+})
+eq(autosave.save(custom), false, "an incomplete custom write must not report success")
+eq(vim.fn.readfile(custom_path), { "before" }, "incomplete custom write must not touch disk")
+assert(vim.bo[custom].modified)
+eq(#notifications, 1, "incomplete custom write should report one error")
+assert(notifications[1].message:match("failed to save"))
+vim.api.nvim_del_autocmd(command)
+
+notifications = {}
+vim.api.nvim_create_autocmd("BufWriteCmd", {
+	buffer = custom,
+	callback = function()
+		vim.fn.writefile(vim.api.nvim_buf_get_lines(custom, 0, -1, false), custom_path)
+		vim.bo[custom].modified = false
+	end,
+})
+eq(autosave.save(custom), true, "a completed custom write should report success")
+eq(vim.fn.readfile(custom_path), { "not written" }, "completed custom write should reach disk")
+eq(#notifications, 1, "completed custom write should notify once")
+assert(notifications[1].message:match("^saved "))
 
 -- Deleting a buffer invalidates its pending timer without an error.
 autosave.setup({ delay = 30 })
